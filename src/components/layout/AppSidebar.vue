@@ -221,6 +221,11 @@ const menuGroups = [
         path: "/guru-mapel",
       },
       {
+        icon: KelasIcon,
+        name: "Materi Pembelajaran",
+        path: "/materi-pembelajaran",
+      },
+      {
         icon: UserCircleIcon,
         name: "User Profile",
         path: "/profile",

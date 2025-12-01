@@ -147,6 +147,14 @@ const router = createRouter({
       },
     },
     {
+      path: '/materi-pembelajaran',
+      name: 'Materi Pembelajaran',
+      component: () => import('../views/materiPembelajaran/materiPembelajara.vue'),
+      meta: {
+        title: 'Materi Pembelajaran',
+      },
+    },
+    {
       path: '/guru-mapel',
       name: 'Guru Mapel',
       component: () => import('../views/guruMapel/guruMapel.vue'),
