@@ -60,7 +60,7 @@
                                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                                     Guru <span class="text-red-500">*</span>
                                 </label>
-                                <select v-model.number="formData.teacher_id"
+                                <select v-model="formData.teacher_id"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                                     required>
                                     <option value="">-- Pilih Guru --</option>
@@ -74,7 +74,7 @@
                                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                                     Kelas <span class="text-red-500">*</span>
                                 </label>
-                                <select v-model.number="formData.class_id"
+                                <select v-model="formData.class_id"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                                     required>
                                     <option value="">-- Pilih Kelas --</option>
@@ -317,7 +317,7 @@ const fetchTeachers = async () => {
 const fetchClasses = async () => {
     try {
         const res = await api.get('/class')
-        if (res.data.success) {
+        if (res.data.data) {
             classes.value = res.data.data
         }
     } catch (err) {

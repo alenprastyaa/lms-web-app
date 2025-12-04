@@ -39,7 +39,7 @@
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                                     required>
                                     <option value="">Pilih Guru</option>
-                                    <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">
+                                    <option v-for="teacher in teacherClasses" :key="teacher.id" :value="teacher.id">
                                         {{ teacher.username }} - {{ teacher.subject_name }}
                                     </option>
                                 </select>
@@ -291,7 +291,7 @@ const fetchTeacherClasses = async () => {
 
 const fetchTeachers = async () => {
     try {
-        const res = await api.get('/teacher')
+        const res = await api.get('/user?role_name=Guru')
         if (res.data.success) {
             teachers.value = res.data.data
         }
@@ -303,13 +303,14 @@ const fetchTeachers = async () => {
 const fetchClasses = async () => {
     try {
         const res = await api.get('/class')
-        if (res.data.success) {
+        if (res.data.data) {
             classes.value = res.data.data
         }
     } catch (err) {
         console.error('Error fetching classes:', err)
     }
 }
+
 
 const handleAssign = async () => {
     if (!assignForm.teacher_id || !assignForm.class_id) {
@@ -323,8 +324,8 @@ const handleAssign = async () => {
 
     try {
         const res = await api.post('/teacher-class/assign', {
-            teacher_id: parseInt(assignForm.teacher_id),
-            class_id: parseInt(assignForm.class_id)
+            teacher_id: assignForm.teacher_id,
+            class_id: assignForm.class_id
         })
 
         if (res.data.success || res.data.status === 201) {
@@ -376,7 +377,7 @@ const handleRemove = async () => {
             try {
                 const res = await api.post('/teacher-class/remove', {
                     teacher_id: selectedTeacherClass.value.id,
-                    class_id: parseInt(removeForm.class_id)
+                    class_id: removeForm.class_id
                 })
 
                 if (res.data.success || res.data.status === 200) {

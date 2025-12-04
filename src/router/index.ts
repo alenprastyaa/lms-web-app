@@ -147,6 +147,30 @@ const router = createRouter({
       },
     },
     {
+      path: '/guru',
+      name: 'Guru',
+      component: () => import('../views/guru/guruPage.vue'),
+      meta: {
+        title: 'Guru',
+      },
+    },
+    {
+      path: '/penugasan',
+      name: 'Pengugasan',
+      component: () => import('../views/Penugasan/PengugasanPage.vue'),
+      meta: {
+        title: 'Penugasan',
+      },
+    },
+    {
+      path: '/forum-diskusi',
+      name: 'Forum Diskusi',
+      component: () => import('../views/forumDiskusi/ForumDiskusi.vue'),
+      meta: {
+        title: 'Forum Diskusi',
+      },
+    },
+    {
       path: '/materi-pembelajaran',
       name: 'Materi Pembelajaran',
       component: () => import('../views/materiPembelajaran/materiPembelajara.vue'),

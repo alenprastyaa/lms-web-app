@@ -191,6 +191,11 @@ const menuGroups = [
         path: "/role",
       },
       {
+        icon: AdminIcon,
+        name: "Guru",
+        path: "/guru",
+      },
+      {
         icon: UserCircleIcon,
         name: "User",
         path: "/user",
@@ -211,19 +216,30 @@ const menuGroups = [
         path: "/mapel",
       },
       {
-        icon: KelasIcon,
-        name: "Guru Kelas",
-        path: "/guru-kelas",
-      },
-      {
         icon: UserCircleIcon,
         name: "Guru Mapel",
         path: "/guru-mapel",
       },
       {
         icon: KelasIcon,
+        name: "Guru Kelas",
+        path: "/guru-kelas",
+      },
+
+      {
+        icon: KelasIcon,
         name: "Materi Pembelajaran",
         path: "/materi-pembelajaran",
+      },
+      {
+        icon: KelasIcon,
+        name: "Penugasan",
+        path: "/penugasan",
+      },
+      {
+        icon: KelasIcon,
+        name: "Forum Diskusi",
+        path: "/forum-diskusi",
       },
       {
         icon: UserCircleIcon,

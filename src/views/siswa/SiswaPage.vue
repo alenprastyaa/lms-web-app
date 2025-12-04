@@ -1,47 +1,40 @@
 <template>
     <AdminLayout>
         <div class="space-y-6">
-            <div class="flex items-center justify-between">
-                <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Manajemen Siswa</h1>
-                <button @click="openModal"
-                    class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-3 focus:ring-blue-500/10">
-                    + Tambah Siswa Baru
-                </button>
-            </div>
+            <div class="space-y-6">
+                <div class="flex items-center justify-between">
+                    <h1 class="text-2xl font-bold text-gray-800 dark:text-white">Manajemen Siswa</h1>
+                    <button @click="openModal"
+                        class="rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-3 focus:ring-blue-500/10">
+                        + Tambah Siswa Baru
+                    </button>
+                </div>
 
-            <div class="grid gap-4 grid-cols-1 md:grid-cols-3">
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Cari Siswa
-                    </label>
-                    <input v-model="searchQuery" type="text" placeholder="Cari nama atau username..."
-                        @input="searchStudents"
-                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500" />
+                <div class="flex flex-col sm:flex-row gap-6 justify-between">
+                    <div class="w-full sm:w-2/3 md:w-1/2">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Cari User
+                        </label>
+                        <input v-model="searchQuery" type="text" placeholder="Cari nama atau username..."
+                            @input="searchUsers"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 placeholder-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder-gray-500" />
+                    </div>
+
+                    <div class="w-full sm:w-1/3 md:w-1/4">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Item Per Halaman
+                        </label>
+                        <select v-model.number="limit" @change="fetchUsers"
+                            class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                            <option value="20">20</option>
+                            <option value="50">50</option>
+                        </select>
+                    </div>
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Filter Kelas
-                    </label>
-                    <select v-model="selectedClassId" @change="fetchStudents"
-                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
-                        <option value="">-- Semua Kelas --</option>
-                        <option v-for="cls in classes" :key="cls.id" :value="cls.id">
-                            {{ cls.class_name }}
-                        </option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
-                        Item Per Halaman
-                    </label>
-                    <select v-model.number="limit" @change="fetchStudents"
-                        class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
-                        <option value="5">5</option>
-                        <option value="10">10</option>
-                        <option value="20">20</option>
-                        <option value="50">50</option>
-                    </select>
-                </div>
+                <transition name="fade">
+                </transition>
             </div>
 
             <transition name="fade">
@@ -54,7 +47,7 @@
                         <div
                             class="flex items-center justify-between border-b border-gray-200 px-6 py-4 dark:border-gray-800">
                             <h2 class="text-lg font-semibold text-gray-800 dark:text-white">
-                                {{ editingId ? 'Edit Siswa' : 'Tambah Siswa Baru' }}
+                                {{ editingId ? 'Edit User' : 'Tambah User Baru' }}
                             </h2>
                             <button @click="closeModal"
                                 class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-300">
@@ -67,38 +60,64 @@
                         <form @submit.prevent="handleSubmit" class="space-y-4 p-6">
                             <div>
                                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                    Siswa
+                                    Username
                                 </label>
-                                <select v-model.number="formData.user_id"
-                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                    required :disabled="editingId !== null">
-                                    <option value="">-- Pilih Siswa --</option>
-                                    <option v-for="user in getAvailableUsers()" :key="user.id" :value="user.id">
-                                        {{ user.full_name || user.username }} (@{{ user.username }})
-                                    </option>
-                                </select>
+                                <input type="text" v-model="formData.username" placeholder="Masukkan username"
+                                    :disabled="editingId !== null"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 disabled:bg-gray-100 disabled:cursor-not-allowed dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500 dark:disabled:bg-gray-700"
+                                    required />
                             </div>
                             <div>
                                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
-                                    Kelas
+                                    Email
                                 </label>
-                                <select v-model.number="formData.class_id"
-                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
-                                    required>
-                                    <option value="">-- Pilih Kelas --</option>
-                                    <option v-for="cls in classes" :key="cls.id" :value="cls.id">
-                                        {{ cls.class_name }}
-                                    </option>
-                                </select>
+                                <input type="email" v-model="formData.email" placeholder="Masukkan email"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
+                                    required />
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                    Nama Lengkap
+                                </label>
+                                <input type="text" v-model="formData.full_name" placeholder="Masukkan nama lengkap"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500" />
                             </div>
                             <div>
                                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                                     Email Orang Tua
                                 </label>
                                 <input type="email" v-model="formData.parent_email"
-                                    placeholder="Masukkan email orang tua"
+                                    placeholder="Masukkan email orang tua (opsional)"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500" />
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                    Kontak Orang Tua
+                                </label>
+                                <input type="text" v-model="formData.parent_contact"
+                                    placeholder="Masukkan kontak orang tua (opsional)"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500" />
+                            </div>
+                            <div v-if="!editingId">
+                                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                    Password
+                                </label>
+                                <input type="password" v-model="formData.password" placeholder="Masukkan password"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500"
                                     required />
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                    Role
+                                </label>
+                                <select v-model="formData.role_id"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
+                                    required>
+                                    <option value="">-- Pilih Role --</option>
+                                    <option v-for="role in roles" :key="role.id" :value="role.id">
+                                        {{ role.role_name }}
+                                    </option>
+                                </select>
                             </div>
                             <div v-if="successMessage"
                                 class="rounded-lg bg-green-50 p-3 text-sm text-green-700 dark:bg-green-500/15 dark:text-green-400">
@@ -128,8 +147,8 @@
                     <div v-if="loading" class="p-6 text-center">
                         <p class="text-gray-500 dark:text-gray-400">Memuat data...</p>
                     </div>
-                    <div v-else-if="students.length === 0" class="p-6 text-center">
-                        <p class="text-gray-500 dark:text-gray-400">Tidak ada data siswa</p>
+                    <div v-else-if="users.length === 0" class="p-6 text-center">
+                        <p class="text-gray-500 dark:text-gray-400">Tidak ada data user</p>
                     </div>
                     <table v-else class="min-w-full">
                         <thead>
@@ -144,10 +163,13 @@
                                     <p class="font-medium text-gray-500 text-sm dark:text-gray-400">Email</p>
                                 </th>
                                 <th class="px-5 py-3 text-left sm:px-6">
-                                    <p class="font-medium text-gray-500 text-sm dark:text-gray-400">Kelas</p>
+                                    <p class="font-medium text-gray-500 text-sm dark:text-gray-400">Nama Lengkap</p>
                                 </th>
                                 <th class="px-5 py-3 text-left sm:px-6">
-                                    <p class="font-medium text-gray-500 text-sm dark:text-gray-400">Email Orang Tua</p>
+                                    <p class="font-medium text-gray-500 text-sm dark:text-gray-400">Role</p>
+                                </th>
+                                <th class="px-5 py-3 text-left sm:px-6">
+                                    <p class="font-medium text-gray-500 text-sm dark:text-gray-400">Status</p>
                                 </th>
                                 <th class="px-5 py-3 text-left sm:px-6">
                                     <p class="font-medium text-gray-500 text-sm dark:text-gray-400">Aksi</p>
@@ -155,35 +177,53 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
-                            <tr v-for="student in students" :key="student.id"
+                            <tr v-for="user in users" :key="user.id"
                                 class="border-t border-gray-100 hover:bg-gray-50 dark:border-gray-800 dark:hover:bg-gray-800/50">
                                 <td class="px-5 py-4 sm:px-6">
-                                    <p class="text-gray-500 text-sm dark:text-gray-400">{{ student.id }}</p>
+                                    <p class="text-gray-500 text-sm dark:text-gray-400">{{ user.id }}</p>
                                 </td>
                                 <td class="px-5 py-4 sm:px-6">
                                     <span class="block font-medium text-gray-800 text-sm dark:text-white/90">
-                                        @{{ student.username }}
+                                        @{{ user.username }}
                                     </span>
                                 </td>
                                 <td class="px-5 py-4 sm:px-6">
-                                    <p class="text-gray-500 text-sm dark:text-gray-400">{{ student.email }}</p>
+                                    <p class="text-gray-500 text-sm dark:text-gray-400">{{ user.email }}</p>
                                 </td>
                                 <td class="px-5 py-4 sm:px-6">
-                                    <span
-                                        class="inline-block rounded-full bg-blue-100 px-2.5 py-1 text-xs font-medium text-blue-700 dark:bg-blue-500/20 dark:text-blue-400">
-                                        {{ student.class_name }}
+                                    <p class="text-gray-800 text-sm dark:text-gray-300">
+                                        {{ user.full_name || '-' }}
+                                    </p>
+                                </td>
+                                <td class="px-5 py-4 sm:px-6">
+                                    <span :class="[
+                                        'inline-block rounded-full px-2.5 py-1 text-xs font-medium',
+                                        user.role_name === 'Admin'
+                                            ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400'
+                                            : user.role_name === 'Guru'
+                                                ? 'bg-purple-100 text-purple-700 dark:bg-purple-500/20 dark:text-purple-400'
+                                                : 'bg-blue-100 text-blue-700 dark:bg-blue-500/20 dark:text-blue-400'
+                                    ]">
+                                        {{ user.role_name }}
                                     </span>
                                 </td>
                                 <td class="px-5 py-4 sm:px-6">
-                                    <p class="text-gray-500 text-sm dark:text-gray-400">{{ student.parent_email }}</p>
+                                    <span :class="[
+                                        'inline-block rounded-full px-2.5 py-1 text-xs font-medium',
+                                        user.status === 'active'
+                                            ? 'bg-green-100 text-green-700 dark:bg-green-500/20 dark:text-green-400'
+                                            : 'bg-gray-100 text-gray-700 dark:bg-gray-500/20 dark:text-gray-400'
+                                    ]">
+                                        {{ user.status === 'active' ? 'Aktif' : 'Tidak Aktif' }}
+                                    </span>
                                 </td>
                                 <td class="px-5 py-4 sm:px-6">
                                     <div class="flex gap-2">
-                                        <button @click="openEditModal(student)"
+                                        <button @click="openEditModal(user)"
                                             class="rounded px-3 py-1 text-sm font-medium text-blue-600 hover:bg-blue-50 dark:text-blue-400 dark:hover:bg-blue-500/15">
                                             Edit
                                         </button>
-                                        <button @click="deleteStudent(student.id)"
+                                        <button @click="deleteUser(user.id)"
                                             class="rounded px-3 py-1 text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-500/15">
                                             Hapus
                                         </button>
@@ -199,7 +239,7 @@
                         <p class="text-sm text-gray-600 dark:text-gray-400">
                             Menampilkan <span class="font-medium">{{ (currentPage - 1) * limit + 1 }}</span> sampai
                             <span class="font-medium">{{ Math.min(currentPage * limit, pagination.total) }}</span> dari
-                            <span class="font-medium">{{ pagination.total }}</span> siswa
+                            <span class="font-medium">{{ pagination.total }}</span> user
                         </p>
                         <div class="flex gap-2">
                             <button @click="previousPage" :disabled="currentPage === 1"
@@ -246,16 +286,14 @@ const api = axios.create({
     }
 })
 
-const students = ref([])
-const classes = ref([])
 const users = ref([])
+const roles = ref([])
 const loading = ref(false)
 const currentPage = ref(1)
-const limit = ref(5)
+const limit = ref(10)
 const searchQuery = ref('')
-const selectedClassId = ref('')
+const selectedRoleId = ref('')
 const editingId = ref(null)
-const editingUserId = ref(null)
 const successMessage = ref('')
 const errorMessage = ref('')
 const showModal = ref(false)
@@ -268,45 +306,27 @@ const pagination = ref({
 })
 
 const formData = reactive({
-    user_id: '',
-    class_id: '',
-    parent_email: ''
+    username: '',
+    email: '',
+    full_name: '',
+    password: '',
+    role_id: '',
+    parent_email: '',
+    parent_contact: ''
 })
 
-const fetchClasses = async () => {
+const fetchRoles = async () => {
     try {
-        const res = await api.get('/class')
+        const res = await api.get('/roles')
         if (res.data.success) {
-            classes.value = res.data.data
+            roles.value = res.data.data
         }
     } catch (err) {
-        console.error('Error fetching classes:', err)
+        console.error('Error fetching roles:', err)
     }
 }
 
 const fetchUsers = async () => {
-    try {
-        const res = await api.get('/user')
-        if (res.data.success) {
-            // Filter hanya user dengan role 'Siswa'
-            users.value = res.data.data.filter(user => user.role_name === 'Siswa')
-        }
-    } catch (err) {
-        console.error('Error fetching users:', err)
-    }
-}
-const getAvailableUsers = () => {
-    const registeredUserIds = students.value.map(s => s.user_id)
-    return users.value.filter(user => {
-        if (editingId.value !== null) {
-            return user.id === editingUserId.value
-        }
-        return !registeredUserIds.includes(user.id)
-    })
-}
-
-
-const fetchStudents = async () => {
     loading.value = true
     errorMessage.value = ''
 
@@ -314,29 +334,32 @@ const fetchStudents = async () => {
         const params = {
             page: currentPage.value,
             limit: limit.value,
-            search: searchQuery.value,
-            class_id: selectedClassId.value || ''
+            search: searchQuery.value
         }
-
-        const res = await api.get('/student', { params })
-
+        if (selectedRoleId.value) {
+            const selectedRole = roles.value.find(r => r.id == selectedRoleId.value)
+            if (selectedRole) {
+                params.role_name = selectedRole.role_name
+            }
+        }
+        const res = await api.get('/user?role_name=Siswa', { params })
         if (res.data.success) {
-            students.value = res.data.data
+            users.value = res.data.data
             pagination.value = res.data.pagination
         } else {
-            errorMessage.value = 'Gagal mengambil data siswa'
+            errorMessage.value = 'Gagal mengambil data user'
         }
     } catch (err) {
         errorMessage.value = err.response?.data?.message || 'Error: ' + err.message
-        console.error('Error fetching students:', err)
+        console.error('Error fetching users:', err)
     } finally {
         loading.value = false
     }
 }
 
-const searchStudents = () => {
+const searchUsers = () => {
     currentPage.value = 1
-    fetchStudents()
+    fetchUsers()
 }
 
 const openModal = () => {
@@ -344,12 +367,14 @@ const openModal = () => {
     showModal.value = true
 }
 
-const openEditModal = (student) => {
-    editingId.value = student.id
-    editingUserId.value = student.user_id
-    formData.user_id = student.user_id
-    formData.class_id = student.class_id
-    formData.parent_email = student.parent_email
+const openEditModal = (user) => {
+    editingId.value = user.id
+    formData.username = user.username
+    formData.email = user.email
+    formData.full_name = user.full_name || ''
+    formData.parent_email = user.parent_email || ''
+    formData.parent_contact = user.parent_contact || ''
+    formData.role_id = roles.value.find(r => r.role_name === user.role_name)?.id || ''
     showModal.value = true
 }
 
@@ -358,55 +383,70 @@ const closeModal = () => {
     resetForm()
 }
 
-const createStudent = async () => {
+const createUser = async () => {
     try {
-        const res = await api.post('/student', formData)
+        const payload = {
+            username: formData.username,
+            email: formData.email,
+            full_name: formData.full_name,
+            password: formData.password,
+            role_id: formData.role_id,
+            parent_email: formData.parent_email,
+            parent_contact: formData.parent_contact
+        }
+
+        const res = await api.post('/user', payload)
 
         if (res.data.success) {
             Swal.fire({
                 icon: 'success',
                 title: 'Berhasil',
-                text: 'Siswa berhasil ditambahkan'
+                text: 'User berhasil ditambahkan'
             })
             closeModal()
-            fetchStudents()
+            fetchUsers()
         } else {
-            errorMessage.value = res.data.message || 'Gagal menambahkan siswa'
+            errorMessage.value = res.data.message || 'Gagal menambahkan user'
         }
     } catch (err) {
         errorMessage.value = err.response?.data?.message || 'Error: ' + err.message
-        console.error('Error creating student:', err)
+        console.error('Error creating user:', err)
     }
 }
 
-const updateStudent = async (id) => {
+const updateUser = async (id) => {
     try {
-        const res = await api.put(`/student/${id}`, {
-            class_id: formData.class_id,
-            parent_email: formData.parent_email
-        })
+        const payload = {
+            email: formData.email,
+            full_name: formData.full_name,
+            role_id: formData.role_id,
+            parent_email: formData.parent_email,
+            parent_contact: formData.parent_contact
+        }
+
+        const res = await api.put(`/user/${id}`, payload)
 
         if (res.data.success) {
             Swal.fire({
                 icon: 'success',
                 title: 'Berhasil',
-                text: 'Siswa berhasil diperbarui'
+                text: 'User berhasil diperbarui'
             })
             closeModal()
-            fetchStudents()
+            fetchUsers()
         } else {
-            errorMessage.value = res.data.message || 'Gagal memperbarui siswa'
+            errorMessage.value = res.data.message || 'Gagal memperbarui user'
         }
     } catch (err) {
         errorMessage.value = err.response?.data?.message || 'Error: ' + err.message
-        console.error('Error updating student:', err)
+        console.error('Error updating user:', err)
     }
 }
 
-const deleteStudent = async (id) => {
+const deleteUser = async (id) => {
     Swal.fire({
-        title: 'Hapus Siswa?',
-        text: 'Apakah Anda yakin ingin menghapus siswa ini?',
+        title: 'Hapus User?',
+        text: 'Apakah Anda yakin ingin menghapus user ini?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#ef4444',
@@ -416,29 +456,29 @@ const deleteStudent = async (id) => {
     }).then(async (result) => {
         if (result.isConfirmed) {
             try {
-                const res = await api.delete(`/student/${id}`)
+                const res = await api.delete(`/user/${id}`)
 
                 if (res.data.success) {
                     Swal.fire({
                         icon: 'success',
                         title: 'Berhasil',
-                        text: 'Siswa berhasil dihapus'
+                        text: 'User berhasil dihapus'
                     })
-                    fetchStudents()
+                    fetchUsers()
                 } else {
                     Swal.fire({
                         icon: 'error',
                         title: 'Gagal',
-                        text: res.data.message || 'Gagal menghapus siswa'
+                        text: res.data.message || 'Gagal menghapus user'
                     })
                 }
             } catch (err) {
                 Swal.fire({
                     icon: 'error',
                     title: 'Gagal',
-                    text: err.response?.data?.message || 'Gagal menghapus siswa'
+                    text: err.response?.data?.message || 'Gagal menghapus user'
                 })
-                console.error('Error deleting student:', err)
+                console.error('Error deleting user:', err)
             }
         }
     })
@@ -446,55 +486,61 @@ const deleteStudent = async (id) => {
 
 const resetForm = () => {
     editingId.value = null
-    editingUserId.value = null
-    formData.user_id = ''
-    formData.class_id = ''
+    formData.username = ''
+    formData.email = ''
+    formData.full_name = ''
+    formData.password = ''
+    formData.role_id = ''
     formData.parent_email = ''
+    formData.parent_contact = ''
     errorMessage.value = ''
     successMessage.value = ''
+
 }
 
 const handleSubmit = async () => {
+    if (!formData.username || !formData.email || !formData.role_id) {
+        errorMessage.value = 'Username, email, dan role harus diisi!'
+        return
+    }
 
-    if (!formData.user_id || !formData.class_id || !formData.parent_email) {
-        errorMessage.value = 'Semua field harus diisi!'
+    if (editingId.value === null && !formData.password) {
+        errorMessage.value = 'Password harus diisi!'
         return
     }
 
     errorMessage.value = ''
     successMessage.value = ''
 
-
     if (editingId.value) {
-        await updateStudent(editingId.value)
+        await updateUser(editingId.value)
     } else {
-        await createStudent()
+        await createUser()
     }
 }
 
 const previousPage = () => {
     if (currentPage.value > 1) {
         currentPage.value--
-        fetchStudents()
+        fetchUsers()
     }
 }
 
 const nextPage = () => {
     if (currentPage.value < pagination.value.total_pages) {
         currentPage.value++
-        fetchStudents()
+        fetchUsers()
     }
 }
 
 const goToPage = (page) => {
     currentPage.value = page
-    fetchStudents()
+    fetchUsers()
 }
 
 onMounted(() => {
-    fetchClasses()
+    fetchRoles()
     fetchUsers()
-    fetchStudents()
 })
 </script>
 

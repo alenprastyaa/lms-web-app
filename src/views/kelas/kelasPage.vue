@@ -30,9 +30,10 @@
                             <h3 class="text-lg font-semibold text-gray-800 dark:text-white">
                                 {{ kelas.class_name }}
                             </h3>
+                            <!-- Menggunakan getTeacherName untuk menampilkan nama guru -->
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">
                                 Wali Kelas - <span class="font-medium text-gray-700 dark:text-gray-300">{{
-                                    kelas.homeroom_teacher }}</span>
+                                    getTeacherName(kelas.homeroom_teacher) }}</span>
                             </p>
                         </div>
 
@@ -81,11 +82,13 @@
                                 <div v-for="(student, idx) in kelas.students" :key="idx"
                                     class="flex items-center justify-between rounded-lg bg-gray-50 p-2.5 text-sm dark:bg-gray-900/50">
                                     <div class="flex-1 min-w-0">
+                                        <!-- Menampilkan Nama Lengkap Siswa -->
                                         <p class="font-medium text-gray-800 dark:text-gray-300 truncate">
-                                            @{{ student.student_username }}
+                                            {{ student.full_name }}
                                         </p>
+                                        <!-- Menampilkan Username Siswa di bawahnya -->
                                         <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
-                                            {{ student.parent_email }}
+                                            @{{ student.student_username }}
                                         </p>
                                     </div>
                                 </div>
@@ -140,8 +143,9 @@
                                     <select v-model="formData.homeroom_teacher"
                                         class="w-full rounded-lg border border-gray-300 bg-white px-4 py-2.5 text-gray-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white">
                                         <option value="">-- Pilih Guru Piket --</option>
-                                        <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.username">
-                                            {{ teacher.username }}
+                                        <option v-for="teacher in filteredTeachers" :key="teacher.id"
+                                            :value="teacher.id">
+                                            {{ teacher.full_name }} ({{ teacher.username }})
                                         </option>
                                     </select>
                                 </div>
@@ -193,8 +197,9 @@
                                     </div>
                                     <div>
                                         <p class="text-xs text-gray-500 dark:text-gray-400">Guru Piket</p>
+                                        <!-- Menggunakan getTeacherName di detail modal -->
                                         <p class="mt-1 font-semibold text-gray-800 dark:text-white">
-                                            {{ selectedClass?.homeroom_teacher }}
+                                            {{ getTeacherName(selectedClass?.homeroom_teacher) }}
                                         </p>
                                     </div>
                                     <div class="col-span-2">
@@ -218,6 +223,9 @@
                                                     No</th>
                                                 <th
                                                     class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-400">
+                                                    Nama Siswa</th>
+                                                <th
+                                                    class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-400">
                                                     Username Siswa</th>
                                                 <th
                                                     class="px-4 py-3 text-left font-medium text-gray-600 dark:text-gray-400">
@@ -229,7 +237,11 @@
                                                 class="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
                                                 <td class="px-4 py-3 text-gray-700 dark:text-gray-300">{{ idx + 1 }}
                                                 </td>
+                                                <!-- Menampilkan Nama Lengkap Siswa di Detail Modal -->
                                                 <td class="px-4 py-3 font-medium text-gray-800 dark:text-white">
+                                                    {{ student.full_name }}
+                                                </td>
+                                                <td class="px-4 py-3 text-gray-600 dark:text-gray-400">
                                                     @{{ student.student_username }}
                                                 </td>
                                                 <td class="px-4 py-3 text-gray-600 dark:text-gray-400">
@@ -260,13 +272,13 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import axios from 'axios'
 import Swal from 'sweetalert2'
 import AdminLayout from '@/components/layout/AdminLayout.vue'
 
 const classes = ref([])
-const teachers = ref([])
+const users = ref([])
 const loading = ref(false)
 const error = ref('')
 const showCreateModal = ref(false)
@@ -291,33 +303,81 @@ const api = axios.create({
     }
 })
 
+// Filter hanya user dengan role_name = "Guru"
+const filteredTeachers = computed(() => {
+    return users.value.filter(user => user.role_name === 'Guru')
+})
+
+// Fungsi untuk mendapatkan Nama Lengkap Guru dari ID
+const getTeacherName = (teacherId) => {
+    const teacher = users.value.find(u => u.id === teacherId)
+    return teacher ? teacher.full_name : 'Wali Kelas Tidak Ditemukan'
+}
+
+// Fungsi untuk menormalisasi data kelas dari API
+const normalizeClassData = (classData) => {
+    return classData.map(c => {
+        // Map 'users' array (dari respons API) ke 'students' (digunakan di template)
+        // Serta memetakan properti siswa agar sesuai dengan template (username -> student_username, email -> parent_email)
+        const students = (c.users || []).map(user => ({
+            id: user.id,
+            // Asumsi field username dan email di respons API pengguna
+            student_username: user.username,
+            parent_email: user.email,
+            full_name: user.full_name,
+        }))
+
+        return {
+            ...c,
+            // Mengganti properti users dengan students yang sudah dinormalisasi
+            students: students,
+        }
+    })
+}
+
+
 const fetchClasses = async () => {
     loading.value = true
     error.value = ''
 
     try {
         const res = await api.get('/class')
-        if (res.data.success && Array.isArray(res.data.data)) {
-            classes.value = res.data.data
+        const responseData = res.data; // responseData is { data: [...] }
+
+        // PERBAIKAN PENTING: Cek langsung apakah 'data' adalah array. 
+        // Struktur API yang dilihat hanya memiliki properti 'data' tanpa 'success' di tingkat teratas.
+        if (Array.isArray(responseData.data)) {
+            // Normalisasi data yang diambil
+            classes.value = normalizeClassData(responseData.data)
         } else {
-            error.value = 'Format data tidak sesuai'
+            // Log respons lengkap untuk debugging
+            console.error('API response error or unexpected format:', responseData)
+
+            // Tampilkan pesan error jika data tidak sesuai
+            error.value = 'Format data kelas tidak sesuai (Data bukan array). Detail di konsol.'
         }
     } catch (err) {
-        error.value = err.response?.data?.message || 'Gagal mengambil data kelas'
+        // Penanganan error jaringan/server
+        error.value = err.response?.data?.message || 'Gagal mengambil data kelas. Terjadi kesalahan jaringan/server.'
         console.error('Error fetching classes:', err)
     } finally {
         loading.value = false
     }
 }
 
-const fetchTeachers = async () => {
+const fetchUsers = async () => {
     try {
-        const res = await api.get('/teacher')
+        // Ambil data users sebanyak 1000 untuk memastikan semua guru terambil
+        const res = await api.get('/user?page=1&limit=1000&search=')
+        // Asumsi data user berada di bawah res.data.data
         if (res.data.success && Array.isArray(res.data.data)) {
-            teachers.value = res.data.data
+            users.value = res.data.data
+        } else if (Array.isArray(res.data)) {
+            // Jika API user mengembalikan array langsung
+            users.value = res.data
         }
     } catch (err) {
-        console.error('Error fetching teachers:', err)
+        console.error('Error fetching users:', err)
     }
 }
 
@@ -335,6 +395,7 @@ const openEditModal = (kelas) => {
     showEditModal.value = true
     showCreateModal.value = false
     editingClassId.value = kelas.id
+    // homeroom_teacher tetap diisi dengan ID karena itulah yang dibutuhkan untuk form update API
     formData.value = {
         class_name: kelas.class_name,
         homeroom_teacher: kelas.homeroom_teacher
@@ -389,6 +450,7 @@ const saveClass = async () => {
             })
         }
         closeModal()
+        // Panggil fetchClasses lagi untuk mendapatkan data terbaru dan menormalkannya
         fetchClasses()
     } catch (err) {
         Swal.fire({
@@ -432,9 +494,10 @@ const deleteClass = async (id) => {
     })
 }
 
-onMounted(() => {
+onMounted(async () => {
+    // Pastikan data users (guru) diambil sebelum data kelas
+    await fetchUsers()
     fetchClasses()
-    fetchTeachers()
 })
 </script>
 

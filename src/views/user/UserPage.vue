@@ -82,6 +82,22 @@
                                 <input type="text" v-model="formData.full_name" placeholder="Masukkan nama lengkap"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500" />
                             </div>
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                    Email Orang Tua
+                                </label>
+                                <input type="email" v-model="formData.parent_email"
+                                    placeholder="Masukkan email orang tua (opsional)"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500" />
+                            </div>
+                            <div>
+                                <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
+                                    Kontak Orang Tua
+                                </label>
+                                <input type="text" v-model="formData.parent_contact"
+                                    placeholder="Masukkan kontak orang tua (opsional)"
+                                    class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm placeholder:text-gray-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-500" />
+                            </div>
                             <div v-if="!editingId">
                                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                                     Password
@@ -94,7 +110,7 @@
                                 <label class="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-400">
                                     Role
                                 </label>
-                                <select v-model.number="formData.role_id"
+                                <select v-model="formData.role_id"
                                     class="h-10 w-full rounded-lg border border-gray-300 bg-white px-3.5 py-2 text-sm text-gray-800 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 dark:border-gray-700 dark:bg-gray-800 dark:text-white"
                                     required>
                                     <option value="">-- Pilih Role --</option>
@@ -274,7 +290,7 @@ const users = ref([])
 const roles = ref([])
 const loading = ref(false)
 const currentPage = ref(1)
-const limit = ref(5)
+const limit = ref(10)
 const searchQuery = ref('')
 const selectedRoleId = ref('')
 const editingId = ref(null)
@@ -294,7 +310,9 @@ const formData = reactive({
     email: '',
     full_name: '',
     password: '',
-    role_id: ''
+    role_id: '',
+    parent_email: '',
+    parent_contact: ''
 })
 
 const fetchRoles = async () => {
@@ -358,6 +376,8 @@ const openEditModal = (user) => {
     formData.username = user.username
     formData.email = user.email
     formData.full_name = user.full_name || ''
+    formData.parent_email = user.parent_email || ''
+    formData.parent_contact = user.parent_contact || ''
     formData.role_id = roles.value.find(r => r.role_name === user.role_name)?.id || ''
     showModal.value = true
 }
@@ -374,7 +394,9 @@ const createUser = async () => {
             email: formData.email,
             full_name: formData.full_name,
             password: formData.password,
-            role_id: formData.role_id
+            role_id: formData.role_id,
+            parent_email: formData.parent_email,
+            parent_contact: formData.parent_contact
         }
 
         const res = await api.post('/user', payload)
@@ -401,7 +423,9 @@ const updateUser = async (id) => {
         const payload = {
             email: formData.email,
             full_name: formData.full_name,
-            role_id: formData.role_id
+            role_id: formData.role_id,
+            parent_email: formData.parent_email,
+            parent_contact: formData.parent_contact
         }
 
         const res = await api.put(`/user/${id}`, payload)
@@ -471,8 +495,11 @@ const resetForm = () => {
     formData.full_name = ''
     formData.password = ''
     formData.role_id = ''
+    formData.parent_email = ''
+    formData.parent_contact = ''
     errorMessage.value = ''
     successMessage.value = ''
+
 }
 
 const handleSubmit = async () => {
